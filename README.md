@@ -1,9 +1,22 @@
+<div align="center">
+
 # Flask GPT Chatbot
 
-![Python](https://img.shields.io/badge/python-3.12-blue.svg)
-![Flask](https://img.shields.io/badge/flask-3.0-black.svg)
-![OpenAI](https://img.shields.io/badge/OpenAI-gpt--5--mini-412991.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+### Context-aware OpenAI chatbot with saved conversation history
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0-000000?style=for-the-badge&logo=flask&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-History-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)
+
+[**Features**](#features) &nbsp;•&nbsp; [**Quick Start**](#getting-started) &nbsp;•&nbsp; [**Tech Stack**](#tech-stack) &nbsp;•&nbsp; [**Structure**](#project-structure)
+
+</div>
+
+---
+
+## Overview
 
 A Flask web app that wraps the OpenAI API in a simple chat interface. Each question is sent along with the previous turns, so answers stay in context, and every exchange is saved to SQLite so you can browse the history.
 
@@ -56,6 +69,16 @@ docker run -p 5000:5000 --env-file ChatbotUsingFlask/.env flask-chatbot
 
 Python · Flask · Flask-SQLAlchemy · SQLite · OpenAI Python SDK · Jinja2 · Docker
 
-## License
+---
 
-[MIT](LICENSE)
+<div align="center">
+
+**Built by [Mian Basam Ahmad](https://github.com/Mian-Basam)** · Software Engineer & Tech Lead
+
+[![Blog](https://img.shields.io/badge/Blog-mian--basam.github.io-222222?style=flat-square&logo=githubpages&logoColor=white)](https://mian-basam.github.io) [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mian-basam-ahmad-68b997147/) [![GitHub](https://img.shields.io/badge/GitHub-Mian--Basam-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Mian-Basam)
+
+<sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
+
+<sub>If this project helped you, consider giving it a ⭐</sub>
+
+</div>
