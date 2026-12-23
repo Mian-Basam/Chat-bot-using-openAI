@@ -69,6 +69,9 @@
                 <!-- Chat Messages -->
                 <div class="card-body bg-light-subtle p-0">
                     <div class="chat-container p-4" style="max-height: 500px; overflow-y: auto;">
+                        {% if error %}
+                            <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endif %}
                         {% if results %}
                             {% for result in results %}
                                 <div class="message-wrapper mb-4">
@@ -80,11 +83,12 @@
                                         </div>
                                         <div class="flex-grow-1">
                                             <div class="message-bubble bg-white rounded-3 p-4 shadow-sm border">
+                                                <strong>{{ "You" if result.messagetype == "sent" else "Assistant" }}</strong>
                                                 <div class="message-content">
                                                     {{ result.message }}
                                                 </div>
                                                 <div class="message-time text-muted small mt-2 text-end">
-                                                    {{ result.timestamp if result.timestamp else "Just now" }}
+                                                    {{ result.timestamp }}
                                                 </div>
                                             </div>
                                         </div>
