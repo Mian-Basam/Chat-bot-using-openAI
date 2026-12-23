@@ -24,6 +24,8 @@ A Flask web app that wraps the OpenAI API in a simple chat interface. Each quest
 
 - Context-aware replies: prior messages are sent with each request
 - Conversation history page backed by SQLite (Flask-SQLAlchemy)
+- Separate history for each browser, linked by a signed session cookie
+- Automated tests that run on every push, with no API key needed
 - Jinja2 templates with a lightweight CSS theme
 - API key loaded from environment variables, never hard-coded
 - Dockerfile for a reproducible Python 3.12 environment
@@ -37,7 +39,7 @@ ChatbotUsingFlask/
 └── website/
     ├── __init__.py        # App factory, DB setup (database.db is created on first run)
     ├── routes.py          # Routes and OpenAI call
-    ├── models.py          # Result model for chat history
+    ├── models.py          # Message model for chat history
     ├── static/mainpage.css
     └── templates/         # base, history, response_view
 Dockerfile
@@ -52,11 +54,18 @@ cd Chat-bot-using-openAI
 pip install -r requirements.txt
 
 cd ChatbotUsingFlask
-cp .env.example .env        # then set OPENAI_API_KEY
+cp .env.example .env        # then set OPENAI_API_KEY and SECRET_KEY
 flask run --host=0.0.0.0
 ```
 
 Open http://127.0.0.1:5000.
+
+### Tests
+
+```bash
+pip install pytest
+python -m pytest            # from ChatbotUsingFlask/
+```
 
 ### With Docker
 
