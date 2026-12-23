@@ -1,74 +1,61 @@
-from flask import Blueprint, render_template, request
-from .models import Result
-from openai import OpenAI
 import os
+from uuid import uuid4
 
-# Define the Blueprint FIRST before any other code
-routes = Blueprint('routes', __name__)
+from flask import Blueprint, current_app, redirect, render_template, request, session, url_for
+from openai import OpenAI
 
-# --- Global history ---
-historyData = []
+from . import db
+from .models import Message
 
-# Initialize OpenAI client directly
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+routes = Blueprint("routes", __name__)
 
-# --- GPT query function ---
-def ask(question, chat_log=None):
-    """
-    Ask GPT a question with optional previous chat log for context.
-    """
-    # Use the globally initialized client
-    if client is None:
-        return "Sorry, the AI service failed to initialize."
-    
-    # Build messages list
-    messages = []
-    if chat_log:
-        for item in chat_log:
-            role = "user" if "float-right" in item.messagetype else "assistant"
-            messages.append({"role": role, "content": item.message})
+MAX_CONTEXT_MESSAGES = 20
+ERROR_REPLY = "Sorry, I'm having trouble connecting to the AI service."
 
+
+def conversation_id():
+    """Give each browser its own conversation, kept in the signed session cookie."""
+    if "conversation_id" not in session:
+        session["conversation_id"] = uuid4().hex
+    return session["conversation_id"]
+
+
+def history():
+    return Message.query.filter_by(conversation_id=conversation_id()).order_by(Message.id).all()
+
+
+def ask(question, previous):
+    """Send the question with recent messages for context. Returns None if the call fails."""
+    messages = [
+        {"role": "user" if m.messagetype == "sent" else "assistant", "content": m.message}
+        for m in previous[-MAX_CONTEXT_MESSAGES:]
+    ]
     messages.append({"role": "user", "content": question})
-
     try:
-        response = client.chat.completions.create(
-            model="gpt-5-mini",
-            messages=messages
-        )
+        client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+        response = client.chat.completions.create(model="gpt-5-mini", messages=messages)
         return response.choices[0].message.content.strip()
-    except Exception as e:
-        print(f"OpenAI API Call Error: {e}")
-        return "Sorry, I'm experiencing an issue connecting to the AI service."
+    except Exception:
+        current_app.logger.exception("OpenAI request failed")
+        return None
 
-# --- Flask routes ---
-@routes.route('/', methods=['GET', 'POST'])
+
+@routes.route("/", methods=["GET", "POST"])
 def home():
-    if request.method == 'GET':
-        query = request.args.get('query')
-        if not query:
-            return render_template('response_view.html', results=historyData)
+    if request.method == "POST":
+        return render_template("history.html", results=history())
 
-        # Send previous history to GPT
-        response_text = ask(query, chat_log=historyData)
+    query = request.args.get("query", "").strip()
+    if not query:
+        return render_template("response_view.html", results=history())
 
-        # Create Result objects for display
-        queryMessage = Result(
-            time="This Time",
-            messagetype="other-message float-right",
-            message=query
-        )
-        responseMessage = Result(
-            time="This Time", 
-            messagetype="my-message",
-            message=response_text
-        )
+    answer = ask(query, history())
+    if answer is None:
+        return render_template("response_view.html", results=history(), error=ERROR_REPLY)
 
-        # Update history
-        dataList = [queryMessage, responseMessage]
-        historyData.extend(dataList)
-
-        return render_template('response_view.html', results=historyData)
-
-    else:
-        # POST: show full history
-        return render_template('history.html', results=historyData)
+    chat = conversation_id()
+    db.session.add(Message(conversation_id=chat, messagetype="sent", message=query))
+    db.session.add(Message(conversation_id=chat, messagetype="received", message=answer))
+    db.session.commit()
+    # Redirect so that refreshing the page does not ask the same question again.
+    return redirect(url_for("routes.home"))
