@@ -1,34 +1,32 @@
+import os
+import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from os import path, makedirs
 
 db = SQLAlchemy()
-DB_NAME = "database.db"
+DB_PATH = Path(__file__).parent / "database.db"
 
-BASEDIR = path.abspath(path.dirname(__file__))
 
-def create_app():
+def create_app(config=None):
+    load_dotenv()
     app = Flask(__name__)
-    app.config['SECRET_KEY'] = "Simple Secret Key"  
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-    
-    DB_PATH = path.join(BASEDIR, DB_NAME)
-    app.config['SQLALCHEMY_DATABASE_URI'] = f"sqlite:///{DB_PATH}"
+    app.config.update(
+        # Without SECRET_KEY in the environment, chats reset when the app restarts.
+        SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
+        SQLALCHEMY_DATABASE_URI=f"sqlite:///{DB_PATH}",
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+    app.config.update(config or {})
 
-    # Initialize db with this app
     db.init_app(app)
-    # Ensure database + tables exist
-    create_database(app)
 
-    # Register blueprint(s)
     from .routes import routes
-    app.register_blueprint(routes, url_prefix="/")
+    app.register_blueprint(routes)
+
+    with app.app_context():
+        db.create_all()
 
     return app
-    
-def create_database(app):
-    """Create the SQLite database + tables if they don’t exist."""
-    with app.app_context():
-        from .models import Result   #Import models inside context
-        db.create_all()              #This ensures the `result` table exists
-        print("Database initialized and tables created")
